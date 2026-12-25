@@ -10,6 +10,13 @@ A cura di Emilia Sera.
 - Le risposte non vengono conservate né inviate: a ogni apertura il test riparte da zero.
 - Per il confronto nel tempo il docente scarica il risultato (un file `.txt` con resoconto e codice) e lo ricarica quando ripete l'autovalutazione. In alternativa può incollare il codice risultato di 38 cifre.
 
+## Versione per studenti
+
+Nella cartella [`studenti/`](studenti/) c'è la versione per studenti dai 14 anni: una sola domanda per competenza («Come sono oggi»), con spiegazione, approfondimento facoltativo, ragnatela, punti di forza e prossimi passi con una sfida da fare da soli.
+
+- Indirizzo: https://emiliasera.github.io/ailit-autovalutazione/studenti/
+- Dettagli nel [README della versione studenti](studenti/README.md).
+
 ## Pubblicazione con GitHub Pages
 
 1. Crea un repository pubblico, per esempio `ailit-autovalutazione`.

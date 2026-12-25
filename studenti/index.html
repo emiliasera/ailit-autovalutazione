@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autovalutazione AILit — EduApp</title>
+<meta name="description" content="Versione 1.0. Autovalutazione per studenti dai 14 anni sulle competenze del framework AILit (OCSE e Commissione europea, 2026).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c8462a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/eduapp.css">
+<style>
+/* stile proprio di questa app: aggiungere qui, non in eduapp.css */
+:root{--d1t:#fff;--d2t:#2b2a4c;--d3t:#fff;--d4t:#fff;--d1:#23786f;--d2:#c98a12;--d3:#6b4e8c;--d4:#c8462a;--grid:color-mix(in srgb,var(--ink) 14%,transparent)}
+html[data-tema="scuro"]{--d1t:#1b1a30;--d2t:#1b1a30;--d3t:#1b1a30;--d4t:#1b1a30;--d2:#f2b134;--d1:#3fa597;--d3:#b496d6;--d4:#e0664a}
+@media (prefers-color-scheme:dark){html:not([data-tema="chiaro"]){--d1t:#1b1a30;--d2t:#1b1a30;--d3t:#1b1a30;--d4t:#1b1a30;--d2:#f2b134;--d1:#3fa597;--d3:#b496d6;--d4:#e0664a}}
+.hero{width:150px;height:auto}
+main{max-width:1240px}
+.steps{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 -16px 14px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.steps .tabs{display:inline-flex;gap:4px;padding:4px;background:var(--paper);border:2px solid var(--line);border-radius:999px}
+.steps button{border:0;background:transparent;border-radius:999px;padding:6px 16px;font-weight:800;min-height:calc(var(--tap) - 4px);display:inline-flex;gap:8px;align-items:center;color:var(--ink)}
+.steps button:hover{background:var(--cream)}
+.steps button[aria-current="step"]{background:var(--ink);color:var(--paper)}
+.steps .conta{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9em;font-weight:800}
+.steps .totale{width:120px;height:8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.steps .totale i{display:block;height:100%;width:0;background:var(--coral);transition:width .3s}
+.ambiti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.amb{position:relative;text-align:left;border:2px solid var(--line);border-top:7px solid var(--c);background:var(--paper);border-radius:14px;padding:10px 12px 12px;display:grid;gap:6px;align-content:start;min-height:var(--tap);box-shadow:var(--shadow)}
+.amb:hover{border-color:var(--c)}
+.amb[aria-current="true"]{border-color:var(--ink);border-top-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.amb .n{font-family:var(--display);font-weight:600;font-size:1.08em;line-height:1.15}
+.amb .d{font-size:.84em;color:var(--muted);line-height:1.35}
+.amb .p{display:flex;align-items:center;gap:8px;font-size:.84em;font-weight:800;color:var(--muted)}
+.amb .bar{flex:1;height:7px;border-radius:4px;background:var(--cream);border:1px solid var(--line);overflow:hidden}
+.amb .bar i{display:block;height:100%;background:var(--c)}
+.amb.fatto .p{color:var(--ok)}
+@media (max-width:1100px) and (min-width:901px){.amb .d{display:none}}
+@media (max-width:640px){.ambiti{grid-template-columns:repeat(2,minmax(0,1fr))}.amb .d{display:none}.steps .tabs{display:flex;width:100%}.steps button{flex:1;justify-content:center;padding:6px 8px;gap:5px;font-size:.92em}.steps .conta{margin-left:0;width:100%;justify-content:space-between}.steps .totale{flex:1;max-width:none}}
+@media (max-width:380px){.steps button span{display:none}}
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);align-items:start}
+.side{position:sticky;top:12px}
+body[data-step="0"] #ragnatela-sola,body[data-step="0"] #risultati{display:none}
+body[data-step="1"] #domande,body[data-step="1"] #risultati{display:none}
+body[data-step="2"] #domande{display:none}
+body[data-step="2"] .layout{grid-template-columns:minmax(0,1fr)}
+body[data-step="2"] #lato{display:none}
+@media (min-width:901px){.steps [data-s="1"]{display:none}}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static}body[data-step="0"] #lato{display:none}}
+.intro ul{padding-left:1.2em;margin:8px 0 14px}
+.intro li+li{margin-top:4px}
+.kick-amb{margin:0 0 4px;font-weight:800;font-size:.9em;color:var(--ink-2);display:flex;align-items:center;gap:8px}.kick-amb::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}
+.dhead{display:grid;grid-template-columns:8px minmax(0,1fr);gap:12px;margin-bottom:10px}
+.dhead .barra{border-radius:4px}
+.dhead h2{margin:0}
+.dhead p{margin:2px 0 0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{min-width:var(--tap);min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:800;color:var(--muted)}
+.chip.fatto{background:var(--chip);border-color:var(--chip);color:var(--chipt)}
+.chip[aria-current="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.codice{display:inline-block;font-weight:800;font-size:.85em;min-width:2.6em;padding:1px 7px;border-radius:8px;text-align:center;margin-right:8px;vertical-align:2px}
+.comp h3{font-family:var(--display);font-weight:600;font-size:1.35em;line-height:1.25;margin:0}
+.consegna{align-items:flex-start}
+.consegna .spiega{font-weight:400;margin-top:6px}
+details.approf{margin:4px 0 14px;border:2px dashed var(--line);border-radius:14px;padding:4px 14px}
+details.approf summary{cursor:pointer;font-weight:800;color:var(--plum);min-height:var(--tap);display:flex;align-items:center;gap:8px}
+details.approf[open]{background:var(--cream)}
+details.approf .row{align-items:flex-start;flex-wrap:nowrap;padding-bottom:10px}
+details.approf p{margin:0;flex:1}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:10px;align-items:start;border:3px solid var(--line);background:var(--paper);border-radius:16px;padding:10px 14px;cursor:pointer;min-height:calc(var(--tap) + 8px)}
+.opt:hover{border-color:var(--sun)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt b{display:flex;gap:8px;align-items:center;font-weight:800}
+.opt b i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex:none}
+.opt.on{border-color:var(--ink);background:color-mix(in srgb,var(--sun) 22%,var(--paper))}
+.opt.on b i{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 0 4px,transparent 5px)}
+.opt:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.nav .pos{color:var(--muted);font-weight:700}
+.fig{position:relative;height:400px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{paint-order:stroke;stroke:var(--paper);stroke-width:4px;font-family:var(--ui)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88em;color:var(--muted);margin-top:6px}
+.legenda span{display:inline-flex;gap:6px;align-items:center}
+.pallino{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.tratto{width:20px;border-top:2px solid var(--ink)}.tratto.conf{border-top:2px dashed var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:.85em;line-height:1.35;padding:6px 10px;border-radius:10px;max-width:230px;opacity:0}
+.barre{display:grid;gap:10px;margin-top:10px}
+.barra-r{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;font-size:.92em}
+.binario{height:12px;border-radius:6px;background:var(--cream);border:1px solid var(--line);position:relative;overflow:hidden}
+.pieno{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.segno{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--muted)}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+.res{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.voce{border-top:1px solid var(--line);padding:12px 0}
+.voce h4{margin:0;font-size:1.05em;font-family:var(--display);font-weight:600}
+.voce p{margin:6px 0 0}
+.sfida{background:color-mix(in srgb,var(--teal) 12%,var(--paper));border-left:4px solid var(--teal);border-radius:0 12px 12px 0;padding:8px 12px;margin-top:8px}
+.livtag{font-size:.82em;font-weight:800;color:var(--muted);white-space:nowrap}
+.cmpbox{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.cmpbox input{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);min-height:var(--tap);font-size:16px;width:12em}
+textarea.copia{width:100%;min-height:140px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--paper);font:13px/1.4 ui-monospace,monospace;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scorri{overflow-x:auto}
+.fonte{font-size:.85em;color:var(--muted);max-width:1100px;margin:0 auto;padding:0 16px}
+.docente table{font-size:.92em}
+@media (max-width:600px){.opt{grid-template-columns:minmax(0,1fr);gap:2px}.fig{height:330px}.barra-r{grid-template-columns:6em minmax(0,1fr) 2.6em}}
+@media print{.steps,.nav,#domande,.cmpbox,.azioni-r{display:none!important}body[data-step] #risultati,body[data-step] #lato{display:block!important}.layout{display:block}}
+</style>
+<script>window.EDUAPP = { chiave:"ailit-autovalutazione-studenti", nome:"Autovalutazione AILit", lingua:"it-IT" };</script>
+</head>
+<body data-eta="secondaria2" data-step="0">
+<a class="sr-only" href="#attivita">Vai all'autovalutazione</a>
+
+<header class="app-head">
+  <div class="wrap">
+    <div>
+      <span class="kicker">EduApp · Per studenti dai 14 anni</span>
+      <h1>Autovalutazione <span class="e">AILit</span></h1>
+      <p>Come te la cavi con l'intelligenza artificiale? Rispondi, guarda la tua ragnatela e scopri i tuoi prossimi passi.</p>
+      <div class="trattini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="head-tools">
+      <svg class="hero" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="104" rx="60" ry="10" fill="#bfe3ee" opacity=".7"/><g transform="translate(80 58)" fill="none" stroke="#2b2a4c" stroke-opacity=".25"><circle r="14"/><circle r="28"/><circle r="42"/></g><polygon points="80,22 112,46 104,84 62,88 48,50" fill="#23786f" opacity=".35"/><polygon points="80,34 100,50 94,74 68,78 60,54" fill="#c8462a" opacity=".55"/><circle cx="80" cy="22" r="5" fill="#f2b134"/><circle cx="112" cy="46" r="5" fill="#6b4e8c"/><circle cx="48" cy="50" r="5" fill="#c8462a"/></svg>
+      <div class="row">
+        <button type="button" class="btn" data-azione="docente"><span class="ico" aria-hidden="true">🧑‍🏫</span> Per il docente</button>
+        <button type="button" class="btn tondo" data-azione="impostazioni" aria-label="Impostazioni"><span class="ico" aria-hidden="true">⚙️</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="attivita">
+  <nav class="steps" id="steps" aria-label="Passi">
+    <div class="tabs">
+      <button type="button" data-s="0"><span aria-hidden="true">✏️</span> Rispondi</button>
+      <button type="button" data-s="1"><span aria-hidden="true">🕸️</span> Ragnatela</button>
+      <button type="button" data-s="2"><span aria-hidden="true">📊</span> Risultati</button>
+    </div>
+    <span class="conta"><span id="conta" role="status"></span><span class="totale" aria-hidden="true"><i id="totale"></i></span></span>
+  </nav>
+
+  <div class="layout">
+    <section id="domande" aria-label="Domande">
+      <nav class="ambiti" id="ambiti" aria-label="I quattro ambiti"></nav>
+      <div class="card intro" id="intro">
+        <h2>Prima di iniziare</h2>
+        <ul class="testo-alunno">
+          <li><b>Non è una verifica e non c'è un voto.</b> Serve a capire a che punto sei e che cosa puoi imparare.</li>
+          <li>Per ogni domanda scegli la frase che ti descrive <b>oggi</b>, non quella che vorresti.</li>
+          <li>Puoi rispondere anche se non usi strumenti di IA: molte domande riguardano l'IA che incontri ogni giorno.</li>
+          <li>Le domande sono divise nei <b>quattro ambiti</b> qui sopra: puoi seguirli in ordine oppure cominciare da quello che preferisci.</li>
+          <li>Se vuoi capire meglio, apri «Approfondisci». Con 🔊 puoi ascoltare domande e risposte.</li>
+          <li>Le risposte non vengono salvate né inviate. Alla fine puoi scaricare il tuo risultato.</li>
+        </ul>
+        <p class="nota" id="introNota"></p>
+        <button type="button" class="btn primary" id="inizia">Comincia →</button>
+      </div>
+
+      <div class="card" id="quiz" hidden>
+        <div id="dom"></div>
+        <div class="chips" id="chips" aria-label="Domande dell'ambito"></div>
+        <div class="comp" id="comp"></div>
+        <div class="nav">
+          <button type="button" class="btn" id="prev">← Precedente</button>
+          <span class="pos" id="pos"></span>
+          <button type="button" class="btn primary" id="next">Successiva →</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="lato" aria-label="La tua ragnatela">
+      <div class="card" id="ragnatela-sola-box">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h2 id="radTitolo">La tua ragnatela</h2>
+          <span class="nota" id="radNota"></span>
+        </div>
+        <div class="legenda" id="legenda"></div>
+        <div class="fig" id="fig"><svg id="rad" role="img" aria-label="Grafico a ragnatela delle tue risposte"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
+        <div class="barre" id="barre"></div>
+        <p class="nota" id="barreNota"></p>
+        <div class="row azioni-r" style="margin-top:10px">
+          <button type="button" class="btn primary" id="vaiRis">Vedi i risultati →</button>
+          <button type="button" class="btn ghost" id="torna1">← Torna alle domande</button>
+        </div>
+      </div>
+      <div id="ragnatela-sola"></div>
+    </aside>
+
+    <section class="card" id="risultati" aria-labelledby="titRis">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="titRis">I tuoi risultati</h2>
+        <button type="button" class="btn ghost" id="torna2">← Torna alle domande</button>
+      </div>
+      <p id="risLead"></p>
+      <div class="res">
+        <div>
+          <h3>Su che cosa lavorare adesso</h3>
+          <div id="passi"></div>
+        </div>
+        <div>
+          <h3>I tuoi punti di forza</h3>
+          <div id="forze"></div>
+        </div>
+      </div>
+      <div class="res" style="margin-top:10px">
+        <div>
+          <h3>La tua ragnatela</h3>
+          <div class="fig" id="fig2"><svg id="rad2" role="img" aria-label="Grafico a ragnatela delle tue risposte"></svg></div>
+        </div>
+        <div>
+          <h3>Tieni il risultato</h3>
+          <p class="nota">Le risposte non restano qui: se chiudi la pagina si perdono. Scarica il risultato e conservalo. Quando ripeterai l'autovalutazione, per esempio a fine anno, caricalo per vedere quanto sei cresciuto.</p>
+          <div class="row azioni-r">
+            <button type="button" class="btn primary" id="scarica"><span class="ico" aria-hidden="true">⬇️</span> Scarica il risultato</button>
+            <button type="button" class="btn" id="copia"><span class="ico" aria-hidden="true">📋</span> Copia il resoconto</button>
+          </div>
+          <p class="nota" id="msgCopia" role="status"></p>
+          <textarea class="copia" id="boxCopia" readonly hidden aria-label="Resoconto da copiare"></textarea>
+          <h3 style="margin-top:16px">Confronta con una volta precedente</h3>
+          <div class="row azioni-r">
+            <button type="button" class="btn" id="carica"><span class="ico" aria-hidden="true">📂</span> Carica un risultato salvato</button>
+            <button type="button" class="btn ghost" id="togli">Togli il confronto</button>
+            <input type="file" id="file" accept=".txt,text/plain" hidden>
+          </div>
+          <div class="cmpbox" style="margin-top:10px">
+            <div><label class="f" for="codIn">Oppure scrivi il codice risultato</label><input type="text" id="codIn" inputmode="numeric" autocomplete="off"></div>
+            <button type="button" class="btn" id="codGo">Confronta</button>
+          </div>
+          <p class="nota" id="msgCmp" role="status"></p>
+          <p>Il tuo codice risultato: <b id="codice" style="letter-spacing:.06em"></b></p>
+        </div>
+      </div>
+      <details style="margin-top:12px">
+        <summary><b>Tabella delle risposte</b></summary>
+        <div class="scorri"><table><thead><tr><th>Codice</th><th>Competenza</th><th>Oggi</th><th>Confronto</th></tr></thead><tbody id="tab"></tbody></table></div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<p class="fonte">Fonte: OECD / Unione europea (2026), <i>Preparare gli studenti all'era dell'IA. Un framework per l'alfabetizzazione all'Intelligenza Artificiale per l'istruzione primaria e secondaria</i>, CC BY 4.0. Il presente documento è un adattamento di un'opera originale dell'OCSE e dell'Unione europea. Le opinioni espresse e le argomentazioni utilizzate in questo adattamento non devono essere riportate come rappresentative delle posizioni ufficiali dell'OCSE, dei suoi paesi membri o dell'Unione europea.</p>
+
+<footer class="firma">
+  Autovalutazione AILit · EduApp di <a href="https://www.edugem.it" target="_blank" rel="noopener">Emilia Sera — www.edugem.it</a> · Licenza CC BY-NC-SA 4.0 · Nessun dato raccolto: le risposte restano su questo dispositivo e si cancellano chiudendo la pagina.
+</footer>
+
+<template id="per-il-docente">
+  <h3>A che cosa serve</h3>
+  <p>Gli studenti riflettono sulla propria alfabetizzazione all'IA: per ognuna delle 19 competenze del framework AILit (OCSE e Commissione europea, 2026) scelgono il livello che li descrive oggi e ottengono una ragnatela, tre punti di forza e tre prossimi passi con una sfida da fare da soli.</p>
+  <h3>Traguardi e riferimenti</h3>
+  <ul>
+    <li>Framework AILit: i livelli Base, Intermedio e Avanzato riprendono le «aspettative sugli studenti», che il framework stesso dichiara non legate all'età o alla classe (pp. 9 e 25).</li>
+    <li>Linee guida per l'insegnamento dell'educazione civica (DM 183/2024), nucleo Cittadinanza digitale, che comprende anche l'intelligenza artificiale.</li>
+  </ul>
+  <h3>Come si usa</h3>
+  <ol>
+    <li><b>Autonomo</b>, su PC, tablet o telefono: 15-20 minuti per tutte le 19 competenze, circa 7 per un ambito.</li>
+    <li><b>Alla LIM/DB</b>: leggete insieme una competenza e l'approfondimento, poi ognuno sceglie il proprio livello su carta.</li>
+    <li>Proponetela a inizio e a fine percorso: lo studente scarica il risultato e lo ricarica per vedere il confronto.</li>
+    <li>Per un percorso lungo si può fare un ambito per lezione: il risultato scaricato conserva le risposte date.</li>
+  </ol>
+  <h3>Senza schermo</h3>
+  <p>Stampate le domande con le quattro frasi: ogni studente segna la propria e disegna la ragnatela su un foglio con 19 raggi. In alternativa, quattro angoli dell'aula (Non ancora, Base, Intermedio, Avanzato): leggete una domanda e ognuno si sposta nell'angolo che lo descrive, poi qualcuno spiega perché.</p>
+  <h3>Domande per la discussione</h3>
+  <ul>
+    <li>Quale domanda vi ha fatto scoprire qualcosa che non sapevate dell'IA?</li>
+    <li>Dove l'IA influenza le vostre scelte senza che ve ne accorgiate?</li>
+    <li>Quale sfida volete provare questa settimana? Come vi accorgerete di averla superata?</li>
+  </ul>
+  <h3>Percorso da un'ora</h3>
+  <p>10 minuti senza schermo (i quattro angoli su due domande) · 25 minuti di autovalutazione · 25 minuti di discussione sulle sfide scelte.</p>
+  <h3>Attenzione a</h3>
+  <ul>
+    <li><b>Non è un voto</b>: non chiedete di mostrare il risultato e non fate classifiche. Discutete le sfide, non i punteggi.</li>
+    <li>Autovalutazioni troppo alte o troppo basse: chiedete un esempio concreto che giustifichi il livello scelto.</li>
+    <li>L'ambito Plasmare l'IA è il più tecnico: è normale partire con livelli bassi.</li>
+  </ul>
+  <h3>Inclusione</h3>
+  <p>In ⚙️ Impostazioni: testo più grande, carattere ad alta leggibilità, stampato maiuscolo, colori scuri, movimento ridotto, voce più lenta e pause lunghe. Ogni domanda si ascolta con 🔊. Si può compilare un ambito alla volta o in coppia, con un compagno che legge.</p>
+  <h3>Le 19 competenze: enunciato e attività in classe</h3>
+  <div id="docComp"></div>
+  <h3>Privacy</h3>
+  <p>L'app non chiede nomi né account e non invia dati. Le risposte restano nella pagina e si cancellano quando la si chiude; solo lo studente può scaricarle. Nessuna IA è usata dentro l'app.</p>
+  <h3>Crediti</h3>
+  <p>Contenuti adattati da OECD / Unione europea (2026), <i>Preparare gli studenti all'era dell'IA</i>, CC BY 4.0, <a href="https://doi.org/10.1787/65cd27d4-en" target="_blank" rel="noopener">doi.org/10.1787/65cd27d4-en</a>. Caratteri Fredoka, Nunito e Atkinson Hyperlegible (licenza OFL).</p>
+</template>
+
+<script src="js/dati.js"></script>
+<script src="js/eduapp.js"></script>
+<script>
+{
+const LV = window.AILIT_LIVELLI, NA = window.AILIT_NON_ANCORA, D = window.AILIT_AMBITI;
+const C = [];
+D.forEach((d, di) => d.items.forEach((it, j) => C.push({ ...it, code: d.id + (j + 1), di, col: d.colore, txt: d.testo, dom: d.nome })));
+const N = C.length;
+const st = { a: Array(N).fill(null), cur: 0, step: 0, cmp: null, iniziato: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fatte = () => st.a.filter(v => v !== null).length;
+const vals = () => st.a.map(v => v === null ? 0 : v);
+const media = (arr, di) => { const v = C.map((c, i) => c.di === di ? arr[i] : null).filter(x => x !== null); return v.reduce((s, x) => s + x, 0) / v.length; };
+const fmt = x => x.toFixed(1).replace(".", ",");
+const codice = () => vals().join("");
+const MQ = matchMedia("(min-width:901px)"), largo = () => MQ.matches;
+const chip = c => `<span class="codice" style="background:${c.col};color:${c.txt}">${c.code}</span>`;
+
+$("introNota").textContent = N === 19 ? "Ci vogliono circa 15-20 minuti." : `Anteprima: in questa versione ci sono ${N} domande del primo ambito, circa 7 minuti.`;
+$("codIn").placeholder = N + " cifre da 0 a 3";
+$("codIn").maxLength = N;
+
+/* ---------- domande ---------- */
+function disegnaChips(){
+  const c = C[st.cur];
+  $("chips").innerHTML = C.map((x, i) => x.di !== c.di ? "" : `<button type="button" class="chip${st.a[i] !== null ? " fatto" : ""}" style="--chip:${x.col};--chipt:${x.txt}" data-c="${i}" aria-current="${i === st.cur}" aria-label="${x.code} ${esc(x.s)}${st.a[i] !== null ? ", risposta data" : ""}">${x.code}</button>`).join("");
+}
+function testoDaLeggere(c){ return c.q + " " + c.e + " Le risposte possibili sono: " + LV.map((l, k) => l + ". " + (k ? c.l[k - 1] : NA)).join(" "); }
+function disegnaDomanda(){
+  const i = st.cur, c = C[i], d = D[c.di];
+  $("dom").innerHTML = `<p class="kick-amb" style="--c:${c.col}">${esc(d.nome)}${d.id === "P" ? " · è normale partire da qui con livelli bassi" : ""}</p>`;
+  let h = `<div class="consegna"><div style="flex:1"><h3 class="testo-alunno" id="dq">${chip(c)}${esc(c.q)}</h3><p class="spiega testo-alunno">${esc(c.e)}</p></div>`
+    + `<button type="button" class="btn tondo teal" data-azione="ascolta" data-testo="${esc(testoDaLeggere(c))}" aria-label="Ascolta la domanda e le risposte" aria-pressed="false"><span class="ico" aria-hidden="true">🔊</span></button></div>`;
+  h += `<details class="approf"><summary><span aria-hidden="true">🔎</span> Approfondisci</summary><div class="row"><p class="testo-alunno">${esc(c.a)}</p><button type="button" class="btn tondo" data-azione="ascolta" data-testo="${esc(c.a)}" aria-label="Ascolta l'approfondimento" aria-pressed="false"><span class="ico" aria-hidden="true">🔊</span></button></div></details>`;
+  h += `<div class="opts" role="radiogroup" aria-labelledby="dq">` + LV.map((l, k) => { const on = st.a[i] === k; return `<label class="opt${on ? " on" : ""}"><input type="radio" name="q${i}" value="${k}"${on ? " checked" : ""}><b><i></i>${l}</b><span class="testo-alunno">${esc(k ? c.l[k - 1] : NA)}</span></label>`; }).join("") + `</div>`;
+  $("comp").innerHTML = h;
+  disegnaChips(); disegnaNav();
+}
+function disegnaNav(){
+  $("prev").disabled = st.cur === 0;
+  $("next").textContent = st.cur === N - 1 ? (largo() ? "Vedi i risultati →" : "Vedi la ragnatela →") : "Successiva →";
+  $("pos").textContent = `Domanda ${st.cur + 1} di ${N}`;
+}
+function disegnaAmbiti(){
+  const cur = st.iniziato ? C[st.cur].di : -1;
+  $("ambiti").innerHTML = D.map((d, di) => {
+    const idx = C.map((c, i) => c.di === di ? i : -1).filter(i => i >= 0), n = idx.filter(i => st.a[i] !== null).length, tot = idx.length, ok = n === tot;
+    return `<button type="button" class="amb${ok ? " fatto" : ""}" style="--c:${d.colore}" data-d="${di}" aria-current="${di === cur}" aria-label="${esc(d.nome)}: ${n} di ${tot} risposte${di === cur ? ", ambito attuale" : ""}">`
+      + `<span class="n">${esc(d.nome)}</span><span class="d">${esc(d.sub.split(". ")[0].replace(/\.$/, ""))}.</span>`
+      + `<span class="p"><span class="bar"><i style="width:${n / tot * 100}%"></i></span>${ok ? "✓ fatto" : n + "/" + tot}</span></button>`;
+  }).join("");
+}
+function vaiAmbito(di){
+  const idx = C.map((c, i) => c.di === di ? i : -1).filter(i => i >= 0);
+  const prima = idx.find(i => st.a[i] === null);
+  if (!st.iniziato) inizia();
+  if (st.step !== 0) passo(0);
+  vai(prima === undefined ? idx[0] : prima);
+}
+function vai(i){
+  EduApp.ferma();
+  st.cur = Math.max(0, Math.min(N - 1, i)); disegnaDomanda(); disegnaAmbiti();
+  const q = $("quiz"), y = q.getBoundingClientRect().top + window.scrollY - 12;
+  if (window.scrollY > y) window.scrollTo({ top: y, behavior: EduApp.movimentoRidotto() ? "auto" : "smooth" });
+}
+function rispondi(i, k){ st.a[i] = k; aggiorna(); }
+
+/* ---------- ragnatela ---------- */
+function ragnatela(svg, conTip){
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const small = W < 520, cx = W / 2, cy = H / 2, R = Math.max(60, Math.min(W, H) / 2 - (small ? 46 : 44));
+  const step = 2 * Math.PI / N, ang = i => -Math.PI / 2 + i * step;
+  const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 3, cy + Math.sin(ang(i)) * R * v / 3];
+  const poly = arr => arr.map((x, i) => pt(i, x).map(n => n.toFixed(1)).join(",")).join(" ");
+  let g = "";
+  for (let l = 1; l <= 3; l++) g += `<circle cx="${cx}" cy="${cy}" r="${R * l / 3}" fill="none" stroke="var(--grid)"/>`;
+  for (let i = 0; i < N; i++) { const [x, y] = pt(i, 3); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--grid)"/>`; }
+  const ra = R + 10, gap = Math.min(.035, step / 6);
+  D.forEach(d => { const idx = C.map((c, i) => c.dom === d.nome ? i : -1).filter(i => i >= 0); if (!idx.length) return;
+    let a0 = ang(idx[0]) - step / 2 + gap, a1 = ang(idx[idx.length - 1]) + step / 2 - gap;
+    if (idx.length === N) { g += `<circle cx="${cx}" cy="${cy}" r="${ra}" fill="none" stroke="${d.colore}" stroke-width="5"/>`; return; }
+    g += `<path d="M${cx + Math.cos(a0) * ra} ${cy + Math.sin(a0) * ra} A${ra} ${ra} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${cx + Math.cos(a1) * ra} ${cy + Math.sin(a1) * ra}" fill="none" stroke="${d.colore}" stroke-width="5"/>`; });
+  const la = -Math.PI / 2 + step / 2;
+  LV.slice(1).forEach((t, k) => { if (small && k === 1) return; const r = R * (k + 1) / 3 - 3; g += `<text x="${cx + Math.cos(la) * r + 4}" y="${cy + Math.sin(la) * r + 4}" font-size="12" fill="var(--muted)">${t}</text>`; });
+  if (st.cmp) g += `<polygon points="${poly(st.cmp.a)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  if (fatte()) {
+    const v = vals();
+    g += `<polygon points="${poly(v)}" fill="var(--coral)" fill-opacity=".14" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+    v.forEach((x, i) => { const [px, py] = pt(i, x), un = st.a[i] === null; g += `<circle cx="${px}" cy="${py}" r="${un ? 3.5 : 5}" fill="${un ? "var(--paper)" : C[i].col}" stroke="${un ? "var(--muted)" : "var(--paper)"}" stroke-width="2"/>`; });
+  }
+  C.forEach((c, i) => { const a = ang(i), lr = R + (small ? 24 : 28), x = cx + Math.cos(a) * lr, y = cy + Math.sin(a) * lr, co = Math.cos(a);
+    const anc = Math.abs(co) < .2 ? "middle" : co > 0 ? "start" : "end";
+    g += `<text x="${x}" y="${y + 5}" text-anchor="${anc}" font-size="13" font-weight="800" fill="${st.a[i] !== null ? "var(--ink)" : "var(--muted)"}">${c.code}</text>`; });
+  if (conTip) C.forEach((c, i) => { const [x, y] = pt(i, 3); g += `<line class="hit" data-i="${i}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="transparent" stroke-width="20"/>`; });
+  svg.innerHTML = g;
+}
+function disegnaLato(){
+  const n = fatte();
+  $("radNota").textContent = `${n} di ${N} risposte`;
+  $("legenda").innerHTML = (n ? '<span><span class="tratto"></span>Oggi</span>' : "") + (st.cmp ? `<span><span class="tratto conf"></span>${esc(st.cmp.label)}</span>` : "") + D.map(d => `<span><span class="pallino" style="background:${d.colore}"></span>${esc(d.breve)}</span>`).join("");
+  const v = vals();
+  $("barre").innerHTML = D.map((d, di) => { const m = media(v, di), c = st.cmp ? media(st.cmp.a, di) : null;
+    return `<div class="barra-r"><span>${esc(d.breve)}</span><div class="binario"><div class="pieno" style="width:${m / 3 * 100}%;background:${d.colore}"></div>${c === null ? "" : `<div class="segno" style="left:calc(${c / 3 * 100}% - 1px)"></div>`}</div><span class="val">${fmt(m)}</span></div>`; }).join("");
+  $("barreNota").textContent = n ? "Media per ambito, da 0 (non ancora) a 3 (avanzato)." + (st.cmp ? " Il segno grigio è il confronto." : "") : "La ragnatela si disegna mentre rispondi.";
+  ragnatela($("rad"), true);
+}
+
+/* ---------- risultati ---------- */
+const LIVNOME = k => LV[k].toLowerCase();
+function disegnaRisultati(){
+  const n = fatte(), v = vals();
+  $("risLead").textContent = !n ? "Rispondi ad almeno una domanda: qui compariranno i tuoi risultati." : n < N ? `Hai risposto a ${n} domande su ${N}. I suggerimenti tengono conto solo delle risposte date.` : `Hai risposto a tutte le ${N} domande.`;
+  const date = C.map((c, i) => i).filter(i => st.a[i] !== null);
+  const deboli = date.filter(i => v[i] < 3).sort((x, y) => v[x] - v[y] || x - y).slice(0, 3);
+  $("passi").innerHTML = deboli.length ? deboli.map(i => { const c = C[i];
+    return `<div class="voce"><h4>${chip(c)}${esc(c.s)} <span class="livtag">· oggi: ${LIVNOME(v[i])}</span></h4><p><b>Passo successivo (${LIVNOME(v[i] + 1)}):</b> ${esc(c.l[v[i]])}</p><p class="sfida"><b>La tua sfida:</b> ${esc(c.sfida)}</p></div>`; }).join("")
+    : `<div class="voce"><p>${n ? "Sei al livello avanzato in tutte le domande a cui hai risposto. La sfida ora è aiutare un compagno a fare lo stesso." : "Ancora nessuna risposta."}</p></div>`;
+  const forti = date.filter(i => v[i] > 0).sort((x, y) => v[y] - v[x] || x - y).slice(0, 3);
+  $("forze").innerHTML = forti.length ? forti.map(i => { const c = C[i]; return `<div class="voce"><h4>${chip(c)}${esc(c.s)} <span class="livtag">· ${LIVNOME(v[i])}</span></h4><p>${esc(c.l[v[i] - 1])}</p></div>`; }).join("")
+    : `<div class="voce"><p>${n ? "Per ora nessuna competenza al livello base: è normale all'inizio. Parti dalle sfide qui accanto." : "Ancora nessuna risposta."}</p></div>`;
+  $("codice").textContent = n ? codice() : "—";
+  $("scarica").disabled = !n; $("copia").disabled = !n; $("togli").disabled = !st.cmp;
+  $("tab").innerHTML = C.map((c, i) => `<tr><td><b>${c.code}</b></td><td>${esc(c.s)}</td><td>${st.a[i] === null ? "—" : LV[st.a[i]]}</td><td>${st.cmp ? LV[st.cmp.a[i]] : "—"}</td></tr>`).join("");
+  ragnatela($("rad2"), false);
+}
+function resoconto(){
+  const v = vals(), L = [];
+  L.push("Autovalutazione AILit – studenti – " + new Date().toLocaleDateString("it-IT"));
+  L.push("Codice risultato: " + codice() + " (" + fatte() + "/" + N + " risposte)");
+  L.push("", "Media per ambito (da 0 a 3):");
+  D.forEach((d, di) => L.push("- " + d.nome + ": " + fmt(media(v, di)) + (st.cmp ? " (confronto " + fmt(media(st.cmp.a, di)) + ")" : "")));
+  L.push("", "Le mie risposte:");
+  C.forEach((c, i) => L.push("- " + c.code + " " + c.s + ": " + (st.a[i] === null ? "senza risposta" : LV[st.a[i]])));
+  const deboli = C.map((c, i) => i).filter(i => st.a[i] !== null && v[i] < 3).sort((x, y) => v[x] - v[y] || x - y).slice(0, 3);
+  if (deboli.length) { L.push("", "I miei prossimi passi:"); deboli.forEach(i => L.push("- " + C[i].code + " " + C[i].s + ": " + C[i].l[v[i]] + " Sfida: " + C[i].sfida)); }
+  L.push("", "Per il confronto: quando ripeti l'autovalutazione, carica questo file con «Carica un risultato salvato».");
+  L.push("", "Fonte: OECD / Unione europea (2026), AILit Framework, CC BY 4.0 (adattamento). EduApp di Emilia Sera – www.edugem.it");
+  return L.join("\n");
+}
+
+/* ---------- passi e aggiornamento ---------- */
+function aggiorna(){ disegnaChips(); disegnaNav(); disegnaAmbiti(); disegnaLato(); disegnaRisultati(); $("conta").textContent = `${fatte()} di ${N} risposte`; $("totale").style.width = (fatte() / N * 100) + "%"; }
+function passo(s){
+  if (s === 1 && largo()) s = 2;
+  st.step = s; document.body.dataset.step = s;
+  document.querySelectorAll("#steps [data-s]").forEach(b => { if (+b.dataset.s === s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  requestAnimationFrame(() => { ragnatela($("rad"), true); ragnatela($("rad2"), false); });
+  window.scrollTo({ top: 0 });
+}
+function inizia(){ st.iniziato = true; $("intro").hidden = true; $("quiz").hidden = false; disegnaDomanda(); disegnaAmbiti(); }
+
+$("inizia").addEventListener("click", inizia);
+$("ambiti").addEventListener("click", e => { const b = e.target.closest(".amb"); if (b) vaiAmbito(+b.dataset.d); });
+$("comp").addEventListener("change", e => { const t = e.target; if (t.type !== "radio") return; rispondi(st.cur, +t.value);
+  t.closest(".opts").querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.querySelector("input").checked)); });
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) vai(+b.dataset.c); });
+$("prev").addEventListener("click", () => vai(st.cur - 1));
+$("next").addEventListener("click", () => { if (st.cur < N - 1) vai(st.cur + 1); else passo(1); });
+$("steps").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; passo(+b.dataset.s); if (+b.dataset.s === 0 && !st.iniziato) {} });
+$("vaiRis").addEventListener("click", () => passo(2));
+$("torna1").addEventListener("click", () => passo(0));
+$("torna2").addEventListener("click", () => passo(0));
+
+const pronto = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+$("scarica").addEventListener("click", async () => {
+  const t = "\ufeff" + resoconto(), nome = "AILit-autovalutazione-" + new Date().toISOString().slice(0, 10) + ".txt";
+  const ok = () => { $("msgCopia").textContent = "Ho scaricato «" + nome + "». Conservalo: ti servirà per il confronto."; };
+  const ns = await pronto;
+  if (ns) { try { await ns.save({ filename: nome, data: t }); ok(); } catch (e) { $("msgCopia").textContent = "Download non disponibile qui: usa «Copia il resoconto»."; } return; }
+  try { const u = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })), a = document.createElement("a"); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); ok(); }
+  catch (e) { $("msgCopia").textContent = "Download non disponibile: usa «Copia il resoconto»."; }
+});
+$("copia").addEventListener("click", () => {
+  const t = resoconto(), box = $("boxCopia");
+  const riserva = () => { box.hidden = false; box.value = t; box.focus(); box.select(); $("msgCopia").textContent = "Copia automatica non disponibile: il testo è selezionato qui sotto, premi Ctrl+C (o Cmd+C)."; };
+  try { navigator.clipboard.writeText(t).then(() => { box.hidden = true; $("msgCopia").textContent = "Resoconto copiato: puoi incollarlo in un documento o nel tuo E-Portfolio."; }, riserva); } catch (e) { riserva(); }
+});
+function usaCodice(s, etichetta){
+  if (!new RegExp("^[0-3]{" + N + "}$").test(s)) return false;
+  st.cmp = { a: s.split("").map(Number), label: etichetta }; aggiorna(); return true;
+}
+$("carica").addEventListener("click", () => { $("file").value = ""; $("file").click(); });
+$("file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  let t = ""; try { t = await f.text(); } catch (err) { $("msgCmp").textContent = "Non riesco a leggere il file."; return; }
+  const m = t.match(new RegExp("Codice risultato:\\s*([0-3]{" + N + "})\\b")), dt = (t.match(/(\d{1,2}\/\d{1,2}\/\d{4})/) || [])[1];
+  if (!m) { $("msgCmp").textContent = "Nel file non trovo un codice risultato valido. Carica il file scaricato da questa pagina."; return; }
+  usaCodice(m[1], dt ? "Risultato del " + dt : "Risultato caricato");
+  $("msgCmp").textContent = "Confronto attivo: la linea tratteggiata mostra il " + (dt ? "risultato del " + dt : "risultato caricato") + ".";
+});
+$("codGo").addEventListener("click", () => { const s = $("codIn").value.replace(/[^0-9]/g, "");
+  $("msgCmp").textContent = usaCodice(s, "Codice inserito") ? "Confronto attivo: la linea tratteggiata mostra il codice inserito." : "Il codice deve avere " + N + " cifre, ognuna da 0 a 3."; });
+$("togli").addEventListener("click", () => { st.cmp = null; $("msgCmp").textContent = "Confronto tolto."; aggiorna(); });
+
+const tip = $("tip"), fig = $("fig");
+fig.addEventListener("pointermove", e => { const h = e.target.closest && e.target.closest(".hit"); if (!h) { tip.style.opacity = 0; return; }
+  const i = +h.dataset.i, c = C[i], r = fig.getBoundingClientRect();
+  tip.innerHTML = `<b>${c.code} · ${esc(c.s)}</b><br>Oggi: ${st.a[i] === null ? "senza risposta" : LV[st.a[i]]}${st.cmp ? "<br>Confronto: " + LV[st.cmp.a[i]] : ""}`;
+  let x = e.clientX - r.left + 12, y = e.clientY - r.top + 12; if (x > r.width - 240) x = e.clientX - r.left - 242; if (y > r.height - 80) y = e.clientY - r.top - 80;
+  tip.style.left = Math.max(0, x) + "px"; tip.style.top = Math.max(0, y) + "px"; tip.style.opacity = 1; });
+fig.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+fig.addEventListener("click", e => { const h = e.target.closest && e.target.closest(".hit"); if (h && st.step === 0 && st.iniziato) vai(+h.dataset.i); });
+const ro1 = new ResizeObserver(() => ragnatela($("rad"), true)); ro1.observe($("rad"));
+const ro2 = new ResizeObserver(() => ragnatela($("rad2"), false)); ro2.observe($("rad2"));
+MQ.addEventListener("change", () => { disegnaNav(); if (st.step === 1 && largo()) passo(2); });
+
+/* pannello docente: elenco delle competenze con enunciato ufficiale e attività «In classe» */
+{ const t = document.getElementById("per-il-docente"), box = t.content.getElementById("docComp");
+  box.innerHTML = `<div class="scorri"><table><thead><tr><th>Codice</th><th>Enunciato del framework</th><th>Un'attività in classe</th></tr></thead><tbody>${C.map(c => `<tr><td><b>${c.code}</b></td><td>${esc(c.f)}</td><td>${esc(c.x)}</td></tr>`).join("")}</tbody></table></div>`; }
+
+document.addEventListener("eduapp:azzerato", () => { st.a = Array(N).fill(null); st.cmp = null; st.cur = 0; aggiorna(); if (st.iniziato) disegnaDomanda(); passo(0); });
+
+/* ---------- collaudo: ogni livello di ogni domanda si può scegliere e finisce nel risultato ---------- */
+EduApp.registraCollaudo(async () => {
+  const esiti = []; const salva = JSON.stringify(st.a);
+  if (!st.iniziato) inizia();
+  for (let k = 0; k < 4; k++) {
+    let ok = true;
+    for (let i = 0; i < N; i++) { vai(i); const r = document.querySelector(`#comp input[value="${k}"]`); r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); if (st.a[i] !== k) ok = false; }
+    const atteso = String(k).repeat(N);
+    ok = ok && codice() === atteso && resoconto().includes("Codice risultato: " + atteso);
+    esiti.push({ livello: "tutte a «" + LV[k] + "»", ok, nota: ok ? "" : "risposte non registrate o codice errato" });
+  }
+  const cod = Array.from({ length: N }, (_, i) => i % 4).join("");
+  const okc = usaCodice(cod, "prova") && st.cmp.a.join("") === cod && !usaCodice("9".repeat(N), "x");
+  esiti.push({ livello: "confronto con un codice", ok: okc, nota: okc ? "" : "codice non accettato o codice sbagliato accettato" });
+  st.cmp = null; st.a = JSON.parse(salva); vai(0); aggiorna();
+  return esiti;
+});
+
+aggiorna(); passo(0);
+}
+</script>
+</body>
+</html>
