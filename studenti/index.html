@@ -306,7 +306,6 @@ const chip = c => `<span class="codice" style="background:${c.col};color:${c.txt
 
 $("introNota").textContent = N === 19 ? "Ci vogliono circa 15-20 minuti." : `Anteprima: in questa versione ci sono ${N} domande del primo ambito, circa 7 minuti.`;
 $("codIn").placeholder = N + " cifre da 0 a 3";
-$("codIn").maxLength = N;
 
 /* ---------- domande ---------- */
 function disegnaChips(){
@@ -463,6 +462,7 @@ $("copia").addEventListener("click", () => {
   const riserva = () => { box.hidden = false; box.value = t; box.focus(); box.select(); $("msgCopia").textContent = "Copia automatica non disponibile: il testo è selezionato qui sotto, premi Ctrl+C (o Cmd+C)."; };
   try { navigator.clipboard.writeText(t).then(() => { box.hidden = true; $("msgCopia").textContent = "Resoconto copiato: puoi incollarlo in un documento o nel tuo E-Portfolio."; }, riserva); } catch (e) { riserva(); }
 });
+const MSG_DOC = "Questo risultato viene dall’autovalutazione Docenti, che ha un codice di " + 2 * N + " cifre. Qui serve il codice di " + N + " cifre della versione Studenti.";
 function usaCodice(s, etichetta){
   if (!new RegExp("^[0-3]{" + N + "}$").test(s)) return false;
   st.cmp = { a: s.split("").map(Number), label: etichetta }; aggiorna(); return true;
@@ -471,12 +471,14 @@ $("carica").addEventListener("click", () => { $("file").value = ""; $("file").cl
 $("file").addEventListener("change", async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   let t = ""; try { t = await f.text(); } catch (err) { $("msgCmp").textContent = "Non riesco a leggere il file."; return; }
-  const m = t.match(new RegExp("Codice risultato:\\s*([0-3]{" + N + "})\\b")), dt = (t.match(/(\d{1,2}\/\d{1,2}\/\d{4})/) || [])[1];
+  if (new RegExp("Codice risultato:\\s*[0-3]{" + N + "}\\s*-?\\s*[0-3]{" + N + "}(?![0-9])").test(t)) { $("msgCmp").textContent = MSG_DOC; return; }
+  const m = t.match(new RegExp("Codice risultato:\\s*([0-3]{" + N + "})(?![0-9])")), dt = (t.match(/(\d{1,2}\/\d{1,2}\/\d{4})/) || [])[1];
   if (!m) { $("msgCmp").textContent = "Nel file non trovo un codice risultato valido. Carica il file scaricato da questa pagina."; return; }
   usaCodice(m[1], dt ? "Risultato del " + dt : "Risultato caricato");
   $("msgCmp").textContent = "Confronto attivo: la linea tratteggiata mostra il " + (dt ? "risultato del " + dt : "risultato caricato") + ".";
 });
 $("codGo").addEventListener("click", () => { const s = $("codIn").value.replace(/[^0-9]/g, "");
+  if (s.length === 2 * N) { $("msgCmp").textContent = MSG_DOC; return; }
   $("msgCmp").textContent = usaCodice(s, "Codice inserito") ? "Confronto attivo: la linea tratteggiata mostra il codice inserito." : "Il codice deve avere " + N + " cifre, ognuna da 0 a 3."; });
 $("togli").addEventListener("click", () => { st.cmp = null; $("msgCmp").textContent = "Confronto tolto."; aggiorna(); });
 
