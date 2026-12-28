@@ -35,3 +35,5 @@ Per incorporarla nel blog:
 OECD / Unione europea (2026), *Preparare gli studenti all'era dell'IA. Un framework per l'alfabetizzazione all'Intelligenza Artificiale per l'istruzione primaria e secondaria*, CC BY 4.0, https://doi.org/10.1787/65cd27d4-en.
 
 Questo strumento è un adattamento di un'opera originale dell'OCSE e dell'Unione europea. Le opinioni espresse e le argomentazioni utilizzate in questo adattamento non devono essere riportate come rappresentative delle posizioni ufficiali dell'OCSE, dei suoi paesi membri o dell'Unione europea.
+
+App: © Emilia Sera — www.edugem.it — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it)
